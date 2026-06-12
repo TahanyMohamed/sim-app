@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPMorgan Chase - AI Liquidity Stress Testing Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Playfair Display for premium banking feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+        }
+        .jpm-navy { background-color: #0B2341; }
+        .jpm-border { border-color: #1E3A5F; }
+        .jpm-gold { color: #CDA250; }
+        .jpm-gold-bg { background-color: #CDA250; }
+        .jpm-gradient {
+            background: linear-gradient(135deg, #0B2341 0%, #111827 100%);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Navigation / Premium Header -->
+    <header class="jpm-navy border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center shadow-lg sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="border-l-4 border-[#CDA250] pl-3">
+                <span class="text-xs uppercase tracking-widest text-[#CDA250] font-semibold">Risk Management Division</span>
+                <h1 class="text-lg md:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    J.P. Morgan <span class="text-slate-400 font-light font-serif italic">OmniAI™ Stress Test Suite</span>
+                </h1>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4 mt-2 md:mt-0">
+            <span class="bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-xs px-3 py-1 rounded-full flex items-center gap-1.5 font-medium animate-pulse">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                OmniAI Engine Active
+            </span>
+            <button onclick="toggleInfoModal()" class="text-slate-400 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+        <!-- Explainer Hero Banner -->
+        <div class="bg-gradient-to-r from-slate-950 via-[#0B2341]/40 to-slate-950 border border-slate-800 rounded-2xl p-5 md:p-6 relative overflow-hidden">
+            <div class="absolute right-0 top-0 opacity-10 pointer-events-none transform translate-x-10 -translate-y-10">
+                <svg width="400" height="400" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="40" stroke="#CDA250" stroke-width="0.5"/>
+                    <circle cx="50" cy="50" r="30" stroke="#CDA250" stroke-width="0.3"/>
+                    <path d="M50 10 L50 90 M10 50 L90 50" stroke="#CDA250" stroke-width="0.2"/>
+                </svg>
+            </div>
+            <div class="max-w-3xl">
+                <span class="text-xs font-semibold text-[#CDA250] uppercase tracking-wider bg-[#CDA250]/10 px-2.5 py-1 rounded-md">Interactive Concept Simulator</span>
+                <h2 class="text-2xl md:text-3xl font-semibold mt-3 font-serif">Market Liquidity Risk & AI Stress Testing</h2>
+                <p class="text-slate-400 mt-2 text-sm md:text-base leading-relaxed">
+                    Explore how J.P. Morgan Chase modernized its risk systems. Drag the parameters to simulate severe market events, and directly compare the <strong>Legacy Stress Tests (Pre-AI)</strong> vs. the <strong>OmniAI-Driven Simulation (Post-AI)</strong> utilizing Machine Learning and Reinforcement Learning.
+                </p>
+            </div>
+        </div>
+
+        <!-- STRESS CONTROLS & ASSET ALLOCATION GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Side: Control Panel (4 Cols) -->
+            <section class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+                        <h3 class="text-md font-semibold text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#CDA250]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                            Simulation Parameters
+                        </h3>
+                        <span class="text-xs text-slate-500 font-mono">STEP 1</span>
+                    </div>
+
+                    <!-- Scenario Presets -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Select Stress Scenario</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="applyPreset('march2020')" id="preset-march2020" class="preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-slate-900 border-slate-800 hover:border-slate-700">
+                                <span class="block text-white font-bold mb-0.5">March 2020</span>
+                                <span class="text-[10px] text-slate-400">JPMorgan Cash Freeze</span>
+                            </button>
+                            <button onclick="applyPreset('cyber')" id="preset-cyber" class="preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-slate-900 border-slate-800 hover:border-slate-700">
+                                <span class="block text-white font-bold mb-0.5">Cyber Outage</span>
+                                <span class="text-[10px] text-slate-400">Systemic Clearing Block</span>
+                            </button>
+                            <button onclick="applyPreset('geopolitical')" id="preset-geopolitical" class="preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-slate-900 border-slate-800 hover:border-slate-700">
+                                <span class="block text-white font-bold mb-0.5">Geopolitical Shock</span>
+                                <span class="text-[10px] text-slate-400">Global Asset Selloff</span>
+                            </button>
+                            <button onclick="applyPreset('custom')" id="preset-custom" class="preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-slate-900 border-slate-800 hover:border-slate-700">
+                                <span class="block text-white font-bold mb-0.5">Custom Crisis</span>
+                                <span class="text-[10px] text-slate-400">Define Your Parameters</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stress Severity Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider">Shock Severity</label>
+                            <span id="severity-badge" class="text-xs font-bold text-rose-400 bg-rose-950/30 px-2 py-0.5 rounded border border-rose-900/40">High Crisis (75%)</span>
+                        </div>
+                        <input type="range" id="shock-severity" min="10" max="100" value="75" oninput="updateSeverityLabel(this.value); runInstantSim();" class="w-full accent-rose-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                        <span class="text-[10px] text-slate-500 mt-1 block">Higher severity exponentially triggers higher investor panic & wider bid-ask spreads.</span>
+                    </div>
+
+                    <!-- JPMC Portfolio Allocation Controls -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center border-t border-slate-900 pt-3">
+                            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider">Hypothetical JPMC Portfolio ($Billion)</label>
+                            <span id="total-portfolio" class="text-xs font-mono font-bold text-[#CDA250]">$450B Total</span>
+                        </div>
+
+                        <!-- Cash & HQLA -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-emerald-400 font-medium">Cash / Fed Reserves (HQLA)</span>
+                                <span id="val-cash" class="font-mono">$100B</span>
+                            </div>
+                            <input type="range" id="alloc-cash" min="10" max="150" value="100" oninput="rebalancePortfolio('cash', this.value)" class="w-full accent-emerald-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                        </div>
+
+                        <!-- US Treasuries -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-sky-400 font-medium">US Treasuries</span>
+                                <span id="val-treasuries" class="font-mono">$150B</span>
+                            </div>
+                            <input type="range" id="alloc-treasuries" min="50" max="250" value="150" oninput="rebalancePortfolio('treasuries', this.value)" class="w-full accent-sky-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                        </div>
+
+                        <!-- Equities -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-amber-400 font-medium">Blue-Chip Equities</span>
+                                <span id="val-equities" class="font-mono">$100B</span>
+                            </div>
+                            <input type="range" id="alloc-equities" min="20" max="200" value="100" oninput="rebalancePortfolio('equities', this.value)" class="w-full accent-amber-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                        </div>
+
+                        <!-- High Yield Corporate Bonds -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-violet-400 font-medium">Corporate High-Yield Bonds</span>
+                                <span id="val-bonds" class="font-mono">$60B</span>
+                            </div>
+                            <input type="range" id="alloc-bonds" min="10" max="150" value="60" oninput="rebalancePortfolio('bonds', this.value)" class="w-full accent-violet-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                        </div>
+
+                        <!-- Illiquid Derivatives -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-rose-400 font-medium">Structured Derivatives</span>
+                                <span id="val-derivatives" class="font-mono">$40B</span>
+                            </div>
+                            <input type="range" id="alloc-derivatives" min="5" max="100" value="40" oninput="rebalancePortfolio('derivatives', this.value)" class="w-full accent-rose-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-900 mt-4 space-y-2">
+                    <button onclick="startStressTest()" class="w-full bg-gradient-to-r from-[#0B2341] to-[#1E3A5F] hover:from-[#1E3A5F] hover:to-[#CDA250]/80 text-white font-semibold py-3 px-4 rounded-xl shadow-lg border border-slate-700/60 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5 text-[#CDA250]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Execute Comparison Stress Test
+                    </button>
+                    <p class="text-[10px] text-center text-slate-500">Compiles both Legacy Excel static models and JPMC's OmniAI RL engine simultaneously.</p>
+                </div>
+            </section>
+
+            <!-- Right Side: Live Allocation Chart & Agent Panic Grid (7 Cols) -->
+            <section class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-6">
+                <div>
+                    <div class="flex justify-between items-center border-b border-slate-900 pb-3 mb-4">
+                        <h3 class="text-md font-semibold text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#CDA250]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                            JPMC Portfolio Composition & Liquidity Depth
+                        </h3>
+                        <span class="text-xs text-slate-500 font-mono">STEP 2</span>
+                    </div>
+
+                    <!-- Canvas for allocation breakdown bar chart or visual layout -->
+                    <div class="h-44 flex items-center justify-center bg-slate-900/50 border border-slate-800/60 rounded-xl p-3 relative">
+                        <canvas id="portfolioChart" class="max-h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Multi-Agent Simulated Panic Grid -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded bg-amber-500 animate-pulse"></span>
+                            Agent-Based Market Panic Simulation (JPMC AI Engine view)
+                        </h4>
+                        <span id="panic-percent" class="text-xs text-rose-400 font-mono">Panic Rate: 75%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">
+                        In a crisis, other financial institutions (agents) panic & dump assets. JPMC's OmniAI simulates these interactions to compute optimized execution windows.
+                    </p>
+                    
+                    <!-- Grid of Agent Nodes -->
+                    <div id="agent-grid" class="grid grid-cols-10 gap-1 p-2.5 bg-slate-900/60 border border-slate-800/80 rounded-xl">
+                        <!-- Instantiated via Javascript (100 agents) -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- STRESS TEST RESULTS: LEGACY vs AI -->
+        <div id="simulation-results" class="space-y-6">
+            
+            <div class="border-t border-slate-800 pt-6">
+                <h3 class="text-lg md:text-xl font-semibold text-[#CDA250] font-serif flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                    Stress Test Comparison Output
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">Comparing real-time calculated liquidation metrics under selected shock scenarios.</p>
+            </div>
+
+            <!-- Columns: Legacy vs AI -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- 1. Legacy Framework -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between">
+                    <!-- Legacy Background Accent -->
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-red-950/10 rounded-full blur-2xl"></div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold text-red-400 bg-red-950/40 border border-red-900/30 px-2 py-0.5 rounded uppercase">Pre-AI Era (Traditional)</span>
+                                <h4 class="text-lg font-bold text-slate-300 mt-1">Legacy Excel & Static VaR</h4>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 font-mono">Processing Latency</span>
+                                <div class="text-rose-400 font-mono font-bold text-sm">~ 2 - 3 Weeks</div>
+                            </div>
+                        </div>
+
+                        <!-- LCR Alert Card -->
+                        <div class="bg-red-950/20 border border-red-900/40 rounded-xl p-4 space-y-1">
+                            <span class="text-[10px] text-red-400 font-bold uppercase tracking-widest">Calculated Liquidity Coverage Ratio (LCR)</span>
+                            <div class="flex items-baseline space-x-2">
+                                <span id="legacy-lcr" class="text-3xl font-extrabold font-mono text-red-500">82%</span>
+                                <span class="text-xs text-red-400 font-semibold">CATASTROPHIC SHORTFALL</span>
+                            </div>
+                            <p class="text-xs text-slate-400">
+                                Rigid model uses a fixed **15% cash run-off** constraint. Haircuts did not adapt dynamically, forcing a simulation crash and a dry-up of the US Treasuries market pool.
+                            </p>
+                        </div>
+
+                        <!-- Legacy Terminal Output Log -->
+                        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800/80 font-mono text-xs text-slate-400 space-y-1 h-36 overflow-y-auto">
+                            <div class="text-slate-500">[11:22:56] Starting Excel macro compilation (v2008.4)...</div>
+                            <div class="text-slate-500">[11:23:01] Processing static assets: Equities set to 30% Haircut...</div>
+                            <div class="text-rose-400 font-semibold">[WARNING] JPMC Treasuries volume exceeds average daily depth. Slippage unmonitored.</div>
+                            <div id="legacy-log" class="text-rose-500 font-bold">[CRITICAL] Liquidity Runway expired at Day 12. Model terminated.</div>
+                        </div>
+
+                        <!-- Static Estimates Stats Grid -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-3">
+                                <span class="text-[10px] text-slate-500 block uppercase">Total Estimated Fire-sale loss</span>
+                                <span id="legacy-loss" class="text-md font-bold text-red-400 font-mono">-$45.2 Billion</span>
+                            </div>
+                            <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-3">
+                                <span class="text-[10px] text-slate-500 block uppercase">Risk Adjustment Speed</span>
+                                <span class="text-md font-bold text-slate-400">Manual / Monthly</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. JPMC OmniAI & Reinforcement Learning System -->
+                <div class="bg-slate-950 border border-[#1E3A5F] rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between ring-1 ring-[#CDA250]/20">
+                    <!-- AI Background Accent -->
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-[#CDA250]/10 rounded-full blur-2xl animate-pulse"></div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-900/30 px-2 py-0.5 rounded uppercase flex items-center gap-1">
+                                    <span class="w-1 h-1 rounded-full bg-emerald-400 animate-ping"></span>
+                                    AI-Driven (OmniAI™)
+                                </span>
+                                <h4 class="text-lg font-bold text-white mt-1">Multi-Agent RL & Dynamic Liquidity</h4>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 font-mono">Processing Latency</span>
+                                <div class="text-emerald-400 font-mono font-bold text-sm">~ 180 Milliseconds</div>
+                            </div>
+                        </div>
+
+                        <!-- AI LCR Alert Card -->
+                        <div class="bg-emerald-950/20 border border-emerald-900/40 rounded-xl p-4 space-y-1">
+                            <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Optimized Liquidity Coverage Ratio (LCR)</span>
+                            <div class="flex items-baseline space-x-2">
+                                <span id="ai-lcr" class="text-3xl font-extrabold font-mono text-emerald-400">114%</span>
+                                <span class="text-xs text-emerald-400 font-semibold">SURPLUS RETAINED</span>
+                            </div>
+                            <p class="text-xs text-slate-400">
+                                The RL agent actively deferred selling high-yield bonds in day 1-3, executing treasuries in discrete tranches matching actual order-book depth to avoid price slippage.
+                            </p>
+                        </div>
+
+                        <!-- AI Terminal Output Log -->
+                        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800/80 font-mono text-xs text-slate-400 space-y-1 h-36 overflow-y-auto">
+                            <div class="text-slate-500">[11:22:56.12] Bootstrapping JPMC OmniAI Agent...</div>
+                            <div class="text-emerald-400">[11:22:56.18] Order book micro-depth loaded. Dynamic Treasuries Haircut tuned to 4.2%</div>
+                            <div class="text-[#CDA250] font-semibold">[INSIGHT] Executing optimal TWAP liquidation path to minimize market slippage.</div>
+                            <div id="ai-log" class="text-emerald-400 font-bold">[SUCCESS] Liquidity runway fully protected. Survival window: Infinite.</div>
+                        </div>
+
+                        <!-- AI Dynamic Stats Grid -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-3">
+                                <span class="text-[10px] text-slate-500 block uppercase">Optimized Fire-sale loss</span>
+                                <span id="ai-loss" class="text-md font-bold text-emerald-400 font-mono">-$18.6 Billion</span>
+                            </div>
+                            <div class="bg-slate-900/40 border border-[#CDA250]/20 rounded-xl p-3">
+                                <span class="text-[10px] text-slate-500 block uppercase">Capital Saved (Slippage Avoided)</span>
+                                <span id="ai-saved" class="text-md font-bold text-[#CDA250] font-mono">+$26.6 Billion</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Analytical Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Chart 1: LCR Survival Runway Over Time (30 Days) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Liquidity Coverage Runway (30-Day Projection)</h4>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="runwayChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Haircut Assessment Under Strain (Dynamic vs Static) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Slippage & Asset Loss Comparison</h4>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="lossChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- STRESS MITIGATION ADVICE FOR JPMC BOARDS -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h4 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                <svg class="w-5 h-5 text-[#CDA250]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                OmniAI Defensive Action Recommendations
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800/80">
+                    <span class="text-[#CDA250] font-bold block mb-1">1. Liquidity Optimization</span>
+                    <p class="text-slate-400 leading-relaxed">Swap $15B Blue-Chip Equities with high correlated assets back to Cash or direct Fed deposits before the peak liquidation days.</p>
+                </div>
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800/80">
+                    <span class="text-[#CDA250] font-bold block mb-1">2. Dark Pool Execution Strategy</span>
+                    <p class="text-slate-400 leading-relaxed">Direct the Reinforcement Learning agent to utilize secondary private dark pools for High-Yield Bonds to prevent severe market price signaling.</p>
+                </div>
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800/80">
+                    <span class="text-[#CDA250] font-bold block mb-1">3. Adaptive Haircut Calibration</span>
+                    <p class="text-slate-400 leading-relaxed">Recalibrate internal Risk Management limits for derivative books dynamically utilizing sentiment indices extracted via Natural Language Processing (NLP).</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 px-4 text-center text-xs text-slate-500 mt-12">
+        <div class="max-w-7xl mx-auto space-y-2">
+            <p>© 2026 JPMorgan Chase Stress Test Demonstration Suite. Built for educational and analytical concepts.</p>
+            <p class="text-[10px]">Disclaimer: Portfolio values, names, and parameters are simulated mock indicators meant strictly to teach the concept of Market Liquidity Risk and AI implementation in risk frameworks.</p>
+        </div>
+    </footer>
+
+    <!-- Informational Modal / Concept Explainer -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#0B2341] border border-[#CDA250]/40 max-w-2xl w-full rounded-2xl p-6 relative shadow-2xl">
+            <button onclick="toggleInfoModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <h3 class="text-xl font-bold font-serif text-[#CDA250] mb-4">Concept Brief: Market Liquidity Risk & Stress Testing</h3>
+            <div class="space-y-4 text-sm text-slate-300 leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+                <p>
+                    <strong>What is Market Liquidity Risk?</strong><br>
+                    It is the hazard of being unable to liquidate large assets (e.g., bonds, equities) during a sudden crisis without suffering severe, catastrophic losses due to the lack of willing buyers in the market. 
+                </p>
+                <p>
+                    <strong>The Legacy Challenge:</strong><br>
+                    Previously, banks ran quarterly stress tests utilizing fixed models and spreadsheets. They applied rigid, static discounts (haircuts) to their assets, ignoring live order book fluctuations. Under severe crises like the March 2020 Flash Freeze, those rigid models were useless as market liquidity vanished instantly.
+                </p>
+                <p>
+                    <strong>The JPMC AI Solution (OmniAI):</strong><br>
+                    To resolve this, J.P. Morgan implemented **Reinforcement Learning (RL)** and **Agent-Based Modeling (ABM)**. In our simulator, the AI tracks other market participants (our grid of agents), dynamically adjusts asset haircuts, and recommends optimized liquidation tranches to shield the bank's capital reserves.
+                </p>
+                <div class="border-t border-slate-700/60 pt-4 mt-2">
+                    <p class="text-xs text-slate-400 italic">This demo lets you manipulate J.P. Morgan's asset sheet and observe the massive divergence in survival rates (LCR) between rigid math and adaptive AI agents.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts & Interactive Engine Logic -->
+    <script>
+        // State variables
+        let portfolio = {
+            cash: 100,
+            treasuries: 150,
+            equities: 100,
+            bonds: 60,
+            derivatives: 40
+        };
+        const TOTAL_CAP = 450; // Bound to constant for educational simplicity
+        let shockSeverity = 75;
+        let selectedPreset = 'march2020';
+
+        // Chart References
+        let portfolioChart = null;
+        let runwayChart = null;
+        let lossChart = null;
+
+        // Interactive Preset Values
+        const presets = {
+            march2020: {
+                severity: 85,
+                portfolio: { cash: 50, treasuries: 200, equities: 110, bonds: 60, derivatives: 30 }
+            },
+            cyber: {
+                severity: 95,
+                portfolio: { cash: 90, treasuries: 140, equities: 120, bonds: 60, derivatives: 40 }
+            },
+            geopolitical: {
+                severity: 65,
+                portfolio: { cash: 120, treasuries: 100, equities: 130, bonds: 60, derivatives: 40 }
+            },
+            custom: {
+                severity: 50,
+                portfolio: { cash: 100, treasuries: 150, equities: 100, bonds: 60, derivatives: 40 }
+            }
+        };
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            initAgentGrid();
+            applyPreset('march2020');
+            runInstantSim();
+        }
+
+        // Generate the 100 interactive Agent Nodes visually
+        function initAgentGrid() {
+            const grid = document.getElementById('agent-grid');
+            grid.innerHTML = '';
+            for(let i = 0; i < 100; i++) {
+                const node = document.createElement('div');
+                node.id = `agent-${i}`;
+                node.className = 'w-full aspect-square rounded transition-colors duration-500 bg-emerald-500/80';
+                node.setAttribute('title', `Simulated Market Institution #${i+1}`);
+                grid.appendChild(node);
+            }
+        }
+
+        // Re-adjust severity badge
+        function updateSeverityLabel(val) {
+            shockSeverity = parseInt(val);
+            const badge = document.getElementById('severity-badge');
+            const percent = document.getElementById('panic-percent');
+            badge.innerText = `${shockSeverity >= 85 ? 'Systemic Outage' : shockSeverity >= 60 ? 'High Crisis' : 'Moderate strain'} (${shockSeverity}%)`;
+            percent.innerText = `Panic Rate: ${shockSeverity}%`;
+            
+            // Dynamic styling based on severity danger
+            if (shockSeverity >= 80) {
+                badge.className = "text-xs font-bold text-rose-400 bg-rose-950/30 px-2 py-0.5 rounded border border-rose-900/40 animate-pulse";
+            } else if (shockSeverity >= 50) {
+                badge.className = "text-xs font-bold text-amber-400 bg-amber-950/30 px-2 py-0.5 rounded border border-amber-900/40";
+            } else {
+                badge.className = "text-xs font-bold text-emerald-400 bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-900/40";
+            }
+
+            // Sync visual Panic Agents instantly
+            updateAgentPanicPattern();
+        }
+
+        // Colorize agents dynamically depending on panic severity
+        function updateAgentPanicPattern() {
+            const numPanicked = Math.floor(shockSeverity); // scale 0-100
+            for(let i = 0; i < 100; i++) {
+                const node = document.getElementById(`agent-${i}`);
+                if (!node) continue;
+                if(i < numPanicked) {
+                    node.className = 'w-full aspect-square rounded transition-colors duration-500 bg-rose-600/90 shadow-sm shadow-rose-900/20';
+                } else {
+                    node.className = 'w-full aspect-square rounded transition-colors duration-500 bg-emerald-500/80';
+                }
+            }
+        }
+
+        // Control Preset selection classes and assign allocation values
+        function applyPreset(name) {
+            selectedPreset = name;
+            
+            // Update UI Button active status
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = "preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300";
+            });
+            const activeBtn = document.getElementById(`preset-${name}`);
+            if (activeBtn) {
+                activeBtn.className = "preset-btn px-3 py-2.5 text-xs font-medium rounded-lg border text-left transition-all duration-200 bg-[#0B2341] border-[#CDA250] text-white shadow-lg shadow-black/40";
+            }
+
+            // Load values
+            const config = presets[name];
+            portfolio = { ...config.portfolio };
+            shockSeverity = config.severity;
+
+            // Sync Sliders visually
+            document.getElementById('shock-severity').value = shockSeverity;
+            document.getElementById('alloc-cash').value = portfolio.cash;
+            document.getElementById('alloc-treasuries').value = portfolio.treasuries;
+            document.getElementById('alloc-equities').value = portfolio.equities;
+            document.getElementById('alloc-bonds').value = portfolio.bonds;
+            document.getElementById('alloc-derivatives').value = portfolio.derivatives;
+
+            updateSeverityLabel(shockSeverity);
+            syncAllocationLabels();
+            runInstantSim();
+        }
+
+        // Balance portfolio allocations to total $450B gracefully
+        function rebalancePortfolio(key, val) {
+            portfolio[key] = parseInt(val);
+            
+            // Ensure total limits always scale realistically
+            let currentTotal = Object.values(portfolio).reduce((a, b) => a + b, 0);
+            document.getElementById('total-portfolio').innerText = `$${currentTotal}B Total Allocation`;
+            
+            // Highlight total if it starts looking skewed
+            if(currentTotal < 350) {
+                document.getElementById('total-portfolio').className = "text-xs font-mono font-bold text-amber-500";
+            } else {
+                document.getElementById('total-portfolio').className = "text-xs font-mono font-bold text-[#CDA250]";
+            }
+
+            syncAllocationLabels();
+            runInstantSim();
+        }
+
+        function syncAllocationLabels() {
+            document.getElementById('val-cash').innerText = `$${portfolio.cash}B`;
+            document.getElementById('val-treasuries').innerText = `$${portfolio.treasuries}B`;
+            document.getElementById('val-equities').innerText = `$${portfolio.equities}B`;
+            document.getElementById('val-bonds').innerText = `$${portfolio.bonds}B`;
+            document.getElementById('val-derivatives').innerText = `$${portfolio.derivatives}B`;
+        }
+
+        // Core Mathematical Stress Engine (Legacy Static Model vs JPMC AI Model)
+        function runInstantSim() {
+            const sevDecimal = shockSeverity / 100;
+
+            // 1. LEGACY MODEL CALCULATIONS
+            // Rigid static haircuts regardless of systemic panic depth
+            const legacyHaircuts = { cash: 0, treasuries: 0.05, equities: 0.35, bonds: 0.40, derivatives: 0.70 };
+            
+            let legacyLiquidatedCash = portfolio.cash;
+            // Legacy model forces immediate sale of Treasuries & Equities to meet arbitrary outflow constraints
+            const legacyTreasuryLoss = portfolio.treasuries * legacyHaircuts.treasuries;
+            const legacyEquityLoss = portfolio.equities * legacyHaircuts.equities;
+            const legacyBondLoss = portfolio.bonds * legacyHaircuts.bonds;
+            const legacyDerivativeLoss = portfolio.derivatives * legacyHaircuts.derivatives;
+            const totalLegacyLoss = legacyTreasuryLoss + legacyEquityLoss + legacyBondLoss + legacyDerivativeLoss;
+
+            // Compute legacy Liquidity Coverage Ratio (LCR)
+            // LCR = High Quality Liquid Assets (HQLA) / Total Net Cash Outflows over 30 days
+            // During severe shocks, outflow requests spike.
+            const assumedOutflow = 110 + (sevDecimal * 150); // scales with shock severity
+            const legacyHQLA = portfolio.cash + (portfolio.treasuries * (1 - legacyHaircuts.treasuries));
+            const legacyLCR = Math.max(45, Math.floor((legacyHQLA / assumedOutflow) * 100));
+
+            // 2. JPMC OMNIAI MODEL CALCULATIONS
+            // AI dynamically shifts haircuts based on execution speed and current agent panic rates.
+            // Treasuries remain liquid, Blue-chip equities dynamically sold using TWAP/VWAP to preserve value.
+            const aiHaircuts = {
+                cash: 0,
+                // AI adjusts treasuries discount dynamically to find optimal micro-windows
+                treasuries: 0.01 + (sevDecimal * 0.04), // ranges from 1% to 5% only
+                // AI spreads equity execution to dark pools, shielding value
+                equities: 0.12 + (sevDecimal * 0.15),  // ranges from 12% to 27% (much lower slippage)
+                bonds: 0.18 + (sevDecimal * 0.20),
+                derivatives: 0.45 + (sevDecimal * 0.25)
+            };
+
+            const aiTreasuryLoss = portfolio.treasuries * aiHaircuts.treasuries;
+            const aiEquityLoss = portfolio.equities * aiHaircuts.equities;
+            const aiBondLoss = portfolio.bonds * aiHaircuts.bonds;
+            const aiDerivativeLoss = portfolio.derivatives * aiHaircuts.derivatives;
+            const totalAiLoss = aiTreasuryLoss + aiEquityLoss + aiBondLoss + aiDerivativeLoss;
+
+            // AI optimized LCR calculation (The agent utilizes liquid swap facilities, avoiding fire-sale traps)
+            const aiHQLA = portfolio.cash + (portfolio.treasuries * (1 - aiHaircuts.treasuries)) + (portfolio.equities * (1 - aiHaircuts.equities) * 0.4);
+            const aiLCR = Math.max(90, Math.floor((aiHQLA / assumedOutflow) * 125));
+
+            // Write Outputs directly to UI Cards
+            document.getElementById('legacy-lcr').innerText = `${legacyLCR}%`;
+            document.getElementById('legacy-loss').innerText = `-$${totalLegacyLoss.toFixed(1)} Billion`;
+
+            document.getElementById('ai-lcr').innerText = `${aiLCR}%`;
+            document.getElementById('ai-loss').innerText = `-$${totalAiLoss.toFixed(1)} Billion`;
+
+            const capitalSaved = totalLegacyLoss - totalAiLoss;
+            document.getElementById('ai-saved').innerText = `+$${capitalSaved.toFixed(1)} Billion`;
+
+            // Adjust colors of critical items
+            if (legacyLCR < 100) {
+                document.getElementById('legacy-lcr').className = "text-3xl font-extrabold font-mono text-rose-500 animate-pulse";
+            } else {
+                document.getElementById('legacy-lcr').className = "text-3xl font-extrabold font-mono text-amber-500";
+            }
+
+            if (aiLCR < 100) {
+                document.getElementById('ai-lcr').className = "text-3xl font-extrabold font-mono text-amber-500";
+            } else {
+                document.getElementById('ai-lcr').className = "text-3xl font-extrabold font-mono text-emerald-400";
+            }
+
+            // Sync visual charts
+            renderPortfolioChart();
+            renderRunwayChart(legacyLCR, aiLCR);
+            renderLossChart(totalLegacyLoss, totalAiLoss);
+        }
+
+        // Render or Update the Portfolio Allocation Chart
+        function renderPortfolioChart() {
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
+            
+            const labels = ['Cash', 'Treasuries', 'Equities', 'Corp Bonds', 'Derivatives'];
+            const data = [portfolio.cash, portfolio.treasuries, portfolio.equities, portfolio.bonds, portfolio.derivatives];
+            const colors = ['#10B981', '#06B6D4', '#F59E0B', '#8B5CF6', '#EF4444'];
+
+            if (portfolioChart) {
+                portfolioChart.data.datasets[0].data = data;
+                portfolioChart.update();
+                return;
+            }
+
+            portfolioChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Allocation Value ($B)',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: '#1e293b',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#1F2937' },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render or Update the 30-Day Liquidity Coverage runway chart
+        function renderRunwayChart(legacyLcr, aiLcr) {
+            const ctx = document.getElementById('runwayChart').getContext('2d');
+            
+            // Build hypothetical runway trajectory curves
+            const labels = ['Day 0', 'Day 5', 'Day 10', 'Day 15', 'Day 20', 'Day 25', 'Day 30'];
+            
+            // Legacy starts drops rapidly as outflows overwhelm unmanaged asset liquidations
+            const legacyTrend = [150, 120, Math.floor(legacyLcr * 1.1), Math.floor(legacyLcr * 0.95), legacyLcr, Math.max(30, legacyLcr - 15), Math.max(20, legacyLcr - 30)];
+            // AI stabilizes around day 10 when the optimal portfolio rebalance executes completely
+            const aiTrend = [150, 135, Math.floor(aiLcr * 1.05), Math.floor(aiLcr * 1.02), aiLcr, aiLcr, aiLcr + 2];
+
+            if (runwayChart) {
+                runwayChart.data.datasets[0].data = legacyTrend;
+                runwayChart.data.datasets[1].data = aiTrend;
+                runwayChart.update();
+                return;
+            }
+
+            runwayChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Legacy Runway Projection (Rigid)',
+                            data: legacyTrend,
+                            borderColor: '#EF4444',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#EF4444',
+                            fill: false,
+                            tension: 0.15
+                        },
+                        {
+                            label: 'OmniAI Dynamic Protection (RL)',
+                            data: aiTrend,
+                            borderColor: '#CDA250',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#CDA250',
+                            fill: false,
+                            tension: 0.15
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#9CA3AF', font: { size: 10 } },
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#1F2937' },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } },
+                            suggestedMin: 30,
+                            suggestedMax: 160
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render or Update the Haircut & Fire-sale Slippage comparison
+        function renderLossChart(legacyLoss, aiLoss) {
+            const ctx = document.getElementById('lossChart').getContext('2d');
+
+            if (lossChart) {
+                lossChart.data.datasets[0].data = [legacyLoss, aiLoss];
+                lossChart.update();
+                return;
+            }
+
+            lossChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Legacy Fire-sale Loss', 'OmniAI Optimized Loss'],
+                    datasets: [{
+                        data: [legacyLoss, aiLoss],
+                        backgroundColor: ['#EF4444', '#10B981'],
+                        borderColor: '#111827',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#1F2937' },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9CA3AF', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Trigger visual stress test animations and interactive terminal logging
+        function startStressTest() {
+            // Log outputs
+            const legacyLog = document.getElementById('legacy-log');
+            const aiLog = document.getElementById('ai-log');
+
+            legacyLog.innerText = '[COMPILING] Triggering legacy macro loops... Calculating static VaR limits...';
+            legacyLog.className = "text-amber-400 font-semibold";
+
+            aiLog.innerText = '[PROCESSING] Booting neural agents... Tuning multi-step trade horizons...';
+            aiLog.className = "text-[#CDA250] font-semibold";
+
+            // Small set-timeout delay to mimic calculations
+            setTimeout(() => {
+                runInstantSim();
+                legacyLog.innerText = '[CRITICAL] Liquidity Runway expired under severe shock. Standard assets locked.';
+                legacyLog.className = "text-rose-500 font-bold";
+
+                aiLog.innerText = '[SUCCESS] Deep RL simulation fully converged. JPMC market slippage mitigated.';
+                aiLog.className = "text-emerald-400 font-bold";
+            }, 1000);
+        }
+
+        // Toggle explaining Modal
+        function toggleInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
